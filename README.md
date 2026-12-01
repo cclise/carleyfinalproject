@@ -1,4 +1,4 @@
-**Live app:** https://YOUR-APP-NAME.streamlit.app ← replace with your link after deploying
+**Live app:** https://carley-amyloid.streamlit.app/
 
 # How fast does amyloid-beta42 aggregate?
 
