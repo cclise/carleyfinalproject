@@ -27,26 +27,27 @@ M0 = 3e-6               # initial monomer concentration: 3 micromolar, in molar
 T_END = 10 * 3600       # simulate 10 hours, in seconds
 
 
-def rates(t, y):
+def rates(t, y, m0=M0):
     """Return [dP/dt, dM/dt] for the current fibril number P and mass M."""
     P, M = y
-    m = max(M0 - M, 0.0)  # free monomer; never let rounding make it negative
+    m = max(m0 - M, 0.0)  # free monomer; never let rounding make it negative
     dP_dt = KN * m**NC + K2 * m**N2 * M
     dM_dt = 2 * K_PLUS * m * P
     return [dP_dt, dM_dt]
 
 
-def simulate():
-    """Solve the equations from t = 0 to T_END, starting with no fibrils."""
-    times = np.linspace(0, T_END, 1001)
+def simulate(m0=M0, t_end=T_END):
+    """Solve the equations from t = 0 to t_end (seconds), starting with no fibrils."""
+    times = np.linspace(0, t_end, 1001)
     solution = solve_ivp(
         rates,
-        (0, T_END),
+        (0, t_end),
         [0.0, 0.0],               # P(0) = 0, M(0) = 0
         t_eval=times,
         method="LSODA",
         rtol=1e-8,
         atol=[1e-24, 1e-16],      # tiny tolerances because P and M are tiny numbers in molar
+        args=(m0,),
     )
     P, M = solution.y
     return solution.t, P, M
