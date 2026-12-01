@@ -1,8 +1,12 @@
-**Live app:** https://carley-amyloid.streamlit.app/
+https://carley-amyloid.streamlit.app/
 
 # How fast does amyloid-beta42 aggregate?
 
 An interactive model of amyloid-beta42 aggregation kinetics, built for the 02-120 final project.
+
+**Live app:** https://carley-amyloid.streamlit.app/ (works in any browser, nothing to install)
+
+**Video demo:** _link coming soon_
 
 **Question:** How does the starting amyloid-beta concentration affect how fast it aggregates, and is there a threshold concentration that speeds aggregation up?
 
@@ -35,6 +39,9 @@ Rate constants (paper's Fig. 5): k₊ = 3×10⁶ M⁻¹s⁻¹, kₙ = 3×10⁻�
 | Matches the paper's analytical solution (Eq. 1) at 1–10 µM | ✅ within 0.05 of m₀ |
 | Scaling exponent over 1–5 µM vs the paper's measured −1.33 ± 0.03 | ✅ model gives −1.30 |
 
+These checks are automated tests in `test_model.py` (see "How to run it" below). `scaling.py` makes
+the scaling plot, `scaling.png`.
+
 **Answer to the threshold question:** there's no sharp threshold in starting peptide; the half-time falls smoothly as a power law. The threshold the paper identifies is an amount of *fibrils*, M* = kₙ/k₂ (roughly 10–30 nM). Above it, secondary nucleation becomes the main source of new aggregates.
 
 ## Files
@@ -47,14 +54,25 @@ Rate constants (paper's Fig. 5): k₊ = 3×10⁶ M⁻¹s⁻¹, kₙ = 3×10⁻�
 | `test_model.py`, `test_app.py` | Tests |
 | `journal/` | Build journal of AI coding sessions |
 
-## Run it on your own computer
+## How to run it
+
+**Online:** open https://carley-amyloid.streamlit.app/. Move the slider to change the starting
+concentration, and flip the **Secondary nucleation** switch to compare the two mechanisms.
+If the app has been idle, click the button to wake it up (about 30 seconds).
+
+**On your own computer** (needs Python 3):
 
 ```
+git clone https://github.com/cclise/carleyfinalproject.git
+cd carleyfinalproject
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/streamlit run app.py      # the app
 .venv/bin/python -m pytest -v       # the tests
+.venv/bin/python scaling.py         # remakes scaling.png
 ```
+
+`streamlit run` prints a local address (usually http://localhost:8501); open it in your browser.
 
 ## Reference
 
