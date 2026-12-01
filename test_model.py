@@ -93,3 +93,24 @@ def test_matches_paper_eq1(m0_uM):
     t_half_sim = model.half_time(t, f_sim)
     t_half_eq1 = model.half_time(t, f_eq1)
     assert t_half_sim == pytest.approx(t_half_eq1, rel=0.05)
+
+
+# ---- (5) Reproduces the paper's measured scaling exponent, gamma = -1.33 +/- 0.03 ----
+def test_scaling_exponent_matches_paper():
+    # Fig. 1A: half-times for 10 starting concentrations between 1 and 5 uM.
+    m0_values = np.geomspace(1e-6, 5e-6, 10)
+    half_times = []
+    for m0 in m0_values:
+        t, P, M = model.simulate(m0=m0, t_end=30 * HOUR)
+        half_times.append(model.half_time(t, M / m0))
+
+    # gamma is the slope of log(half-time) against log(m0): t_half ~ m0^gamma.
+    gamma, intercept = np.polyfit(np.log(m0_values), np.log(half_times), 1)
+
+    # Theory (Table 1): between -1.5 (secondary nucleation only, n2 = 2)
+    # and -1.0 (primary nucleation only, nc = 2).
+    assert -1.5 < gamma < -1.0
+    # The paper's measured value, within its stated uncertainty.
+    assert gamma == pytest.approx(-1.33, abs=0.03)
+    # Higher concentration always aggregates faster.
+    assert np.all(np.diff(half_times) < 0)
