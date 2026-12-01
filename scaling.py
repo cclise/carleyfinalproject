@@ -16,21 +16,6 @@ PAPER_GAMMA = -1.33
 PAPER_ERROR = 0.03
 
 
-def half_time_at(m0):
-    """Half-time (seconds) for one starting concentration, running long enough to pass 50%."""
-    t_end = 10 * 3600
-    while True:
-        t, P, M = model.simulate(m0=m0, t_end=t_end)
-        if M[-1] / m0 > 0.6:
-            break
-        t_end *= 4
-    # Rerun over a window sized to this half-time, so the 1001 recorded time points
-    # are close together around 50% even when the reaction takes only seconds.
-    rough = model.half_time(t, M / m0)
-    t, P, M = model.simulate(m0=m0, t_end=3 * rough)
-    return model.half_time(t, M / m0)
-
-
 def fit_gamma(m0_values, half_times):
     """Slope and intercept of the straight-line fit to log(half-time) vs log(m0)."""
     return np.polyfit(np.log(m0_values), np.log(half_times), 1)
@@ -39,7 +24,7 @@ def fit_gamma(m0_values, half_times):
 def main():
     # ---- The paper's experiment: 10 concentrations from 1 to 5 uM ----
     m0_values = np.geomspace(1e-6, 5e-6, 10)
-    half_times = np.array([half_time_at(m0) for m0 in m0_values])
+    half_times = np.array([model.half_time_at(m0) for m0 in m0_values])
     gamma, intercept = fit_gamma(m0_values, half_times)
 
     print(" m0 (uM)   half-time (h)")
@@ -52,7 +37,7 @@ def main():
 
     # ---- Wider sweep: how the local slope changes with concentration ----
     wide_m0 = np.geomspace(1e-9, 1e-4, 31)   # 1 nM to 100 uM
-    wide_half = np.array([half_time_at(m0) for m0 in wide_m0])
+    wide_half = np.array([model.half_time_at(m0) for m0 in wide_m0])
     local_slope = np.gradient(np.log(wide_half), np.log(wide_m0))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.2))

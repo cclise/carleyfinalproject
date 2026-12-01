@@ -27,16 +27,19 @@ M0 = 3e-6               # initial monomer concentration: 3 micromolar, in molar
 T_END = 10 * 3600       # simulate 10 hours, in seconds
 
 
-def rates(t, y, m0=M0):
-    """Return [dP/dt, dM/dt] for the current fibril number P and mass M."""
+def rates(t, y, m0=M0, k2=K2):
+    """Return [dP/dt, dM/dt] for the current fibril number P and mass M.
+
+    Pass k2=0 to switch secondary nucleation off.
+    """
     P, M = y
     m = max(m0 - M, 0.0)  # free monomer; never let rounding make it negative
-    dP_dt = KN * m**NC + K2 * m**N2 * M
+    dP_dt = KN * m**NC + k2 * m**N2 * M
     dM_dt = 2 * K_PLUS * m * P
     return [dP_dt, dM_dt]
 
 
-def simulate(m0=M0, t_end=T_END):
+def simulate(m0=M0, t_end=T_END, k2=K2):
     """Solve the equations from t = 0 to t_end (seconds), starting with no fibrils."""
     times = np.linspace(0, t_end, 1001)
     solution = solve_ivp(
@@ -47,7 +50,7 @@ def simulate(m0=M0, t_end=T_END):
         method="LSODA",
         rtol=1e-8,
         atol=[1e-24, 1e-16],      # tiny tolerances because P and M are tiny numbers in molar
-        args=(m0,),
+        args=(m0, k2),
     )
     P, M = solution.y
     return solution.t, P, M
@@ -56,6 +59,21 @@ def simulate(m0=M0, t_end=T_END):
 def half_time(t, fraction):
     """Time at which the aggregated fraction first reaches 0.5."""
     return np.interp(0.5, fraction, t)
+
+
+def half_time_at(m0, k2=K2):
+    """Half-time (seconds) for one starting concentration, however long or short it is."""
+    t_end = 10 * 3600
+    while True:
+        t, P, M = simulate(m0=m0, t_end=t_end, k2=k2)
+        if M[-1] / m0 > 0.6:
+            break
+        t_end *= 4
+    # Rerun over a window sized to this half-time, so the 1001 recorded time points
+    # are close together around 50% even when the reaction takes only seconds.
+    rough = half_time(t, M / m0)
+    t, P, M = simulate(m0=m0, t_end=3 * rough, k2=k2)
+    return half_time(t, M / m0)
 
 
 def main():
