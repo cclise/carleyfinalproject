@@ -6,7 +6,7 @@ An interactive model of amyloid-beta42 aggregation kinetics, built for the 02-12
 
 **Live app:** https://carley-amyloid.streamlit.app/ (works in any browser, nothing to install)
 
-**Video demo:** _link coming soon_
+**Video demo:** https://youtu.be/84rNcl_FUjE
 
 **Question:** How does the starting amyloid-beta concentration affect how fast it aggregates, and is there a threshold concentration that speeds aggregation up?
 

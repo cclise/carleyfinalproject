@@ -49,6 +49,7 @@ st.markdown(
     "and fibrils grow by adding peptides to their ends (*elongation*). "
     "Move the slider to change how much peptide you start with."
 )
+st.markdown("**Video demo:** [watch on YouTube](https://youtu.be/84rNcl_FUjE)")
 
 # ---- Controls ----
 with st.sidebar:
